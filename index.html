@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Sales Dashboard</title>
+    <!-- Bootstrap CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            color: #343a40;
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+        h1 {
+            color: #007bff;
+            margin-bottom: 1.5rem;
+        }
+        .table {
+            margin-top: 1.5rem;
+        }
+        #total-sales-section {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e9ecef;
+            text-align: right;
+        }
+        #status-message {
+            margin-top: 1rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center">Product Sales Dashboard</h1>
+        
+        <div id="status-message" class="alert d-none" role="alert"></div>
+
+        <div class="table-responsive">
+            <table id="product-sales" class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Product Name</th>
+                        <th class="text-end">Sales Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Product sales data will be populated here by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <div id="total-sales-section">
+            <p class="h4"><strong>Total Sales: <span id="total-sales" class="text-primary">Calculating...</span></strong></p>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS CDN (Bundle includes Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Sample product sales data
+            // In a real application, this data might come from an API call.
+            const productData = [
+                { name: "Laptop Pro X", sales: 12500.50 },
+                { name: "Wireless Mouse", sales: 25.99 },
+                { name: "Mechanical Keyboard", sales: 89.00 },
+                { name: "USB-C Hub", sales: 35.75 },
+                { name: "External SSD 1TB", sales: 149.99 },
+                { name: "Monitor 27-inch", sales: 329.99 },
+                { name: "Webcam HD", sales: 49.50 }
+            ];
+
+            // Get references to DOM elements
+            const productSalesTbody = document.querySelector('#product-sales tbody');
+            const totalSalesSpan = document.getElementById('total-sales');
+            const statusMessageDiv = document.getElementById('status-message');
+
+            /**
+             * Displays a status message (loading, error, success).
+             * @param {string} message - The message to display.
+             * @param {string} type - The type of message (e.g., 'info', 'danger', 'success'). Maps to Bootstrap alert classes.
+             */
+            const showStatusMessage = (message, type) => {
+                statusMessageDiv.textContent = message;
+                statusMessageDiv.className = `alert alert-${type}`;
+                statusMessageDiv.classList.remove('d-none');
+            };
+
+            /**
+             * Hides the status message.
+             */
+            const hideStatusMessage = () => {
+                statusMessageDiv.classList.add('d-none');
+            };
+
+            /**
+             * Renders the product sales table with the provided data.
+             * @param {Array<Object>} products - An array of product objects, each with 'name' and 'sales' properties.
+             */
+            const renderProductSalesTable = (products) => {
+                // Clear any existing rows
+                productSalesTbody.innerHTML = '';
+
+                if (!products || products.length === 0) {
+                    showStatusMessage('No product sales data available.', 'info');
+                    return;
+                }
+
+                products.forEach(product => {
+                    const row = document.createElement('tr');
+
+                    const nameCell = document.createElement('td');
+                    nameCell.textContent = product.name;
+                    row.appendChild(nameCell);
+
+                    const salesCell = document.createElement('td');
+                    // Format sales amount as currency
+                    salesCell.textContent = product.sales.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+                    salesCell.classList.add('text-end'); // Align text to the right for numbers
+                    row.appendChild(salesCell);
+
+                    productSalesTbody.appendChild(row);
+                });
+                hideStatusMessage(); // Hide status message if data rendered successfully
+            };
+
+            /**
+             * Calculates the total sales from the product data and updates the display.
+             * @param {Array<Object>} products - An array of product objects.
+             */
+            const calculateAndDisplayTotalSales = (products) => {
+                if (!products || products.length === 0) {
+                    totalSalesSpan.textContent = '$0.00';
+                    return;
+                }
+
+                const totalSales = products.reduce((sum, product) => sum + product.sales, 0);
+                totalSalesSpan.textContent = totalSales.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+            };
+
+            /**
+             * Main function to initialize the dashboard.
+             */
+            const initializeDashboard = () => {
+                showStatusMessage('Loading product sales data...', 'info');
+                totalSalesSpan.textContent = 'Calculating...';
+
+                try {
+                    // Simulate a delay for data loading (e.g., from an API)
+                    setTimeout(() => {
+                        renderProductSalesTable(productData);
+                        calculateAndDisplayTotalSales(productData);
+                    }, 500); // 500ms delay
+                } catch (error) {
+                    console.error('Error initializing dashboard:', error);
+                    showStatusMessage('Failed to load product sales data. Please try again later.', 'danger');
+                    totalSalesSpan.textContent = 'Error';
+                }
+            };
+
+            // Initialize the dashboard when the DOM is fully loaded
+            initializeDashboard();
+        });
+    </script>
+</body>
+</html>
